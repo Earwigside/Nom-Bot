@@ -1,0 +1,6 @@
+fluxer.py
+python-dotenv
+pytz 
+Pillow 
+easy_pil
+python-docx
