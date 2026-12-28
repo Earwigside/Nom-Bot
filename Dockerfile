@@ -7,6 +7,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
 
+# Create database directory
+RUN mkdir -p /app/database
+
 # Copy the complete bot project, including assets and cogs
 COPY . .
 
