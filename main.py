@@ -17,7 +17,7 @@ async def on_ready():
 
 async def load_extensions():
     for filename in os.listdir("./cogs"):
-        if filename.endswith(".py"):
+        if filename.endswith(".py") and filename != "__init__.py":
             # cut off the .py from the file name
             await bot.load_extension(f"cogs.{filename[:-3]}")
     # restore_cog_channels()
