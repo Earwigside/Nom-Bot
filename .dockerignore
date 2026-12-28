@@ -8,3 +8,6 @@ __pycache__/
 *.db
 .venv/
 venv/
+*.db
+*.sqlite
+*.sqlite3
