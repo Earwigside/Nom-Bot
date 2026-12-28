@@ -14,7 +14,7 @@ from docx.shared import RGBColor
 
 ADMIN_CHANNEL_ID = 1579851053451456555
 LAUGHGIF=1580713202985992198
-DB_FILE_PATH = ".db"
+DB_FILE_PATH = "database/.db"
 
 def initialize_db():
     conn = sqlite3.connect(DB_FILE_PATH)
