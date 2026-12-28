@@ -3,8 +3,11 @@ services:
     image: ghcr.io/earwigside/nom-bot:latest
     container_name: nom-bot
     restart: unless-stopped
-
+    init: true
     env_file:
       - .env
+    volumes:
+      - nom-bot-database:/app/database
 
-    init: true
+volumes:
+  nom-bot-database:
