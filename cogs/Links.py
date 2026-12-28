@@ -9,7 +9,7 @@ from datetime import timezone
 from urllib.parse import urlparse
 
 # Database file name
-DB_FILE = ".db"
+DB_FILE = "database/.db"
 LINKCHANNEL = 1582823819872043010
 
 def create_table():
