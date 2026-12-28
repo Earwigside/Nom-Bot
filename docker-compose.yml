@@ -1,0 +1,10 @@
+services:
+  nom-bot:
+    image: ghcr.io/earwigside/nom-bot:latest
+    container_name: nom-bot
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    init: true
