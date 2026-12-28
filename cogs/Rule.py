@@ -6,7 +6,7 @@ RULE_CHANNEL_ID = 1579851053451456538
 ROLE_ID = 1580652804811264001
 EMOJI = ":check_mark_button:"
 RULESGIF= 1580680229393793024
-DB_FILE_PATH = ".db"
+DB_FILE_PATH = "database/.db"
 
 def initialize_db():
     conn = sqlite3.connect(DB_FILE_PATH)
