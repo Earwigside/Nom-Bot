@@ -13,5 +13,12 @@ RUN mkdir -p /app/database
 # Copy the complete bot project, including assets and cogs
 COPY . .
 
+# Create non-root user
+RUN useradd --create-home bot \
+    && chown -R bot:bot /app
+
+# Run as non-root
+USER bot
+
 # Start the bot
 CMD ["python", "main.py"]
