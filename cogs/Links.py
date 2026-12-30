@@ -7,14 +7,12 @@ import asyncio
 import datetime
 from datetime import timezone
 from urllib.parse import urlparse
-
-# Database file name
-DB_FILE = "database/nom.db"
-LINKCHANNEL = 1582823819872043010
+from utils.Helper import send_temp_message
+from utils.Variables import DB_FILE_PATH, LINKCHANNEL
 
 def create_table():
     """Ensure the whitelist table exists in the database."""
-    conn = sqlite3.connect(DB_FILE)
+    conn = sqlite3.connect(DB_FILE_PATH)
     cursor = conn.cursor()
     cursor.execute(
         """CREATE TABLE IF NOT EXISTS whitelist (
@@ -27,7 +25,7 @@ def create_table():
 
 def is_whitelisted_url(url):
     """Check if a URL is from a whitelisted domain."""
-    conn = sqlite3.connect(DB_FILE)
+    conn = sqlite3.connect(DB_FILE_PATH)
     cursor = conn.cursor()
     cursor.execute("SELECT domain FROM whitelist")
     domains = [row[0] for row in cursor.fetchall()]
@@ -40,7 +38,7 @@ def is_whitelisted_url(url):
 def add_domain_to_db(domain: str):
     """Add a domain to the whitelist in the database."""
     domain = domain.lower().strip()    
-    conn = sqlite3.connect(DB_FILE)
+    conn = sqlite3.connect(DB_FILE_PATH)
     cursor = conn.cursor()
     try:
         cursor.execute("INSERT INTO whitelist (domain) VALUES (?)", (domain,))
@@ -56,7 +54,7 @@ def remove_domain_from_db(value):
     value = str(value).strip()
     if not value:
         return None
-    conn = sqlite3.connect(DB_FILE)
+    conn = sqlite3.connect(DB_FILE_PATH)
     try:
         cursor = conn.cursor()
         if value.isdigit():
@@ -89,7 +87,7 @@ def remove_domain_from_db(value):
 
 def get_whitelisted_domains():
     """Retrieve all whitelisted domains from the database."""
-    conn = sqlite3.connect(DB_FILE)
+    conn = sqlite3.connect(DB_FILE_PATH)
     cursor = conn.cursor()
     cursor.execute("SELECT domain FROM whitelist ORDER BY domain COLLATE NOCASE")
     domains = [row[0] for row in cursor.fetchall()]
@@ -120,11 +118,6 @@ class URLFilter(Cog):
             return True
         roles = await ctx.guild.fetch_roles()
         return any(role.id in member.roles and role.permissions & (fluxer.Permissions.ADMINISTRATOR) for role in roles)
-        
-    async def temp_reply(self, ctx, message, delay=5):
-        reply = await ctx.reply(message)
-        await asyncio.sleep(delay)
-        await reply.delete()
     
     @Cog.listener()
     async def on_message(self, message: fluxer.Message):
@@ -185,7 +178,7 @@ class URLFilter(Cog):
             if not await self.check_command_channel(ctx):
                 return
         if not domains:
-            await self.temp_reply(ctx, "⚠️ No domains are currently whitelisted.")
+            await send_temp_message(ctx, "⚠️ No domains are currently whitelisted.", reply=True)
             return
         # Format the domain list as a single string with newlines
         domain_list = "\n".join(f"**{index}.** {domain}" for index, domain in enumerate(domains, start=1))
@@ -195,45 +188,45 @@ class URLFilter(Cog):
         )
         embed.add_field(name="", value=domain_list)
         embed.set_footer(text=f"Action performed by {self.bot.user.display_name}", icon_url=self.bot.user.avatar_url)
-        await ctx.reply(embed=embed)
+        await send_temp_message(ctx, embed=embed, delete_after=False)
 
     @Cog.command(name="addlink")
     async def addlink(self, ctx, domain: str=None):
         """adds a domain from the whitelist"""     
         if not await self.is_administrator(ctx):
-            await self.temp_reply(ctx, "❌ You do not have permission to modify the whitelist. Contact an admin!")
+            await send_temp_message(ctx, "❌ You do not have permission to modify the whitelist. Contact an admin!", reply=True)
             return            
         if not await self.check_command_channel(ctx):
             return
         if domain is None:
-            await self.temp_reply(ctx, "⚠️ Please add a domain! Example: **+addlink example.com**")
+            await send_temp_message(ctx, "⚠️ Please add a domain! Example: **+addlink example.com**", reply=True)
             return  
         try:
             if add_domain_to_db(domain):
-                await self.temp_reply(ctx, f"✅ Domain `{domain}` has been added to the whitelist.")
+                await send_temp_message(ctx, f"✅ Domain `{domain}` has been added to the whitelist.", reply=True)
             else:
-                await self.temp_reply(ctx, f"⚠️ Domain `{domain}` is already whitelisted.")
+                await send_temp_message(ctx, f"⚠️ Domain `{domain}` is already whitelisted.", reply=True)
         except Exception as e:
-            await self.temp_reply(ctx, f"⚠️ An error occurred while adding `{domain}` to the whitelist: `{e}`")
+            await send_temp_message(ctx, f"⚠️ An error occurred while adding `{domain}` to the whitelist: `{e}`", reply=True)
 
     @Cog.command(name="dellink")
     async def dellink(self, ctx, domain: str=None):
         """Removes a domain from the whitelist"""     
         if not await self.is_administrator(ctx):
-            await self.temp_reply(ctx, "❌ You do not have permission to modify the whitelist. Contact an admin!")
+            await send_temp_message(ctx, "❌ You do not have permission to modify the whitelist. Contact an admin!", reply=True)
             return    
         if not await self.check_command_channel(ctx):
             return
         if domain is None:
-            await self.temp_reply(ctx, "⚠️ Please remove a domain! Example: **+dellink example.com**")
+            await send_temp_message(ctx, "⚠️ Please remove a domain! Example: **+dellink example.com**", reply=True)
             return  
         try:
             if remove_domain_from_db(domain):
-                await self.temp_reply(ctx, f"✅ Domain `{domain}` has been removed from the whitelist.")
+                await send_temp_message(ctx, f"✅ Domain `{domain}` has been removed from the whitelist.", reply=True)
             else:
-                await self.temp_reply(ctx, f"⚠️ Domain `{domain}` was not found in the whitelist.")
+                await send_temp_message(ctx, f"⚠️ Domain `{domain}` was not found in the whitelist.", reply=True)
         except Exception as e:
-            await self.temp_reply(ctx, f"⚠️ An error occurred while adding `{domain}` to the whitelist: `{e}`")
+            await send_temp_message(ctx, f"⚠️ An error occurred while adding `{domain}` to the whitelist: `{e}`", reply=True)
 
 async def setup(bot):
     await bot.add_cog(URLFilter(bot))
