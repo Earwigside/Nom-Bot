@@ -4,12 +4,7 @@ from fluxer.cog import Cog
 import os 
 from easy_pil import Font, Editor, load_image_async
 from PIL import Image
-
-ADMIN_CHANNEL_ID = 1585436468489236480
-WELCOME_CHANNEL_ID = 1580719044217020418
-GOODBYE_CHANNEL_ID = 1585435991965966345
-RULES_CHANNEL_ID = 1579851053451456538
-LAUGHGIF = 1580713202985992198
+from utils.Variables import WELCOME_CHANNEL_ID, GOODBYE_CHANNEL_ID
 
 class Welcomer(Cog):
     def __init__(self, bot):
