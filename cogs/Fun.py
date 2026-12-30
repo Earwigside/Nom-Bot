@@ -6,9 +6,7 @@ import aiohttp
 import asyncio
 import os 
 from utils.Helper import send_temp_message
-
-GHIPY_API_KEY = os.getenv("GIPHY_API_KEY")
-KLIPY_API_KEY = os.getenv("KLIPY_API_KEY")
+from utils.Variables import KLIPY_API_KEY
 
 class Fun(Cog):
     def __init__(self, bot):
@@ -134,8 +132,8 @@ class Fun(Cog):
             else:
                 membercheck=member.strip("<@!>")
                 if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ <@!{huger.user.id}> Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+hug <@Username>**")
+                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
+                                                "Example: **+hug <@Username>**", reply=True)
                     return 
                 member_id = int(membercheck) 
    
@@ -144,7 +142,7 @@ class Fun(Cog):
             url = await self.get_gif("hug")
 
             if not url:
-                await send_temp_message(ctx, f"Sorry <@!{huger.user.id}>, I couldn't find a hug GIF at the moment.")
+                await send_temp_message(ctx, f"Sorry, I couldn't find a hug GIF at the moment.", reply=True)
                 return
                 
             embed = Embed(
@@ -153,16 +151,16 @@ class Fun(Cog):
             )
             embed.set_image(url=url["url"])
             embed.set_footer(text=f"Requested by <@!{huger.user.id}> via Klipy")            
-            await ctx.channel.send(content=f"<@!{member_id}>!", embed=embed)
+            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
         
         except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ <@!{huger.user.id}> The member <@!{member_id}> is not in the server.")
+            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
         except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ <@!{huger.user.id}> I do not have permission to hug this user.")    
+            await send_temp_message(ctx, f"⚠️ I do not have permission to hug this user.", reply=True)    
         except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ <@!{huger.user.id}> A network error occurred: {e}")
+            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}") 
+            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
 
     @Cog.command(name="slap")
     async def slap(self, ctx, member: fluxer.User = None):
@@ -174,15 +172,15 @@ class Fun(Cog):
             else:
                 membercheck=member.strip("<@!>")
                 if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ <@!{slapper.user.id}> Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+slap <@Username>**")
+                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
+                                                "Example: **+slap <@Username>**", reply=True)
                     return 
                 member_id = int(membercheck) 
    
             target = await ctx.guild.fetch_member(member_id)
             url = await self.get_gif("slap")
             if not url:
-                await send_temp_message(ctx, f"Sorry <@!{slapper.user.id}>, I couldn't find a slap GIF at the moment.")
+                await send_temp_message(ctx, f"Sorry, I couldn't find a slap GIF at the moment.", reply=True)
                 return
             
             embed = Embed(
@@ -191,16 +189,16 @@ class Fun(Cog):
             )
             embed.set_image(url=url["url"])
             embed.set_footer(text=f"Requested by <@!{slapper.user.id}> via Tenor")
-            await ctx.channel.send(content=f"<@!{member_id}>!", embed=embed)
+            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
         
         except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ <@!{slapper.user.id}> The member <@!{member_id}> is not in the server.")
+            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
         except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ <@!{slapper.user.id}> I do not have permission to slap this user.")    
+            await send_temp_message(ctx, f"⚠️ I do not have permission to slap this user.", reply=True)    
         except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ <@!{slapper.user.id}> A network error occurred: {e}")
+            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}") 
+            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
 
     @Cog.command(name="love")
     async def love(self, ctx, member: fluxer.User = None):
@@ -212,15 +210,15 @@ class Fun(Cog):
             else:
                 membercheck=member.strip("<@!>")
                 if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ <@!{lover.user.id}> Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+love <@Username>**")
+                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
+                                                "Example: **+love <@Username>**", reply=True)
                     return 
                 member_id = int(membercheck) 
    
             target = await ctx.guild.fetch_member(member_id)
             url = await self.get_gif("love")
             if not url:
-                await send_temp_message(ctx, f"Sorry <@!{lover.user.id}>, I couldn't find a love GIF at the moment.")
+                await send_temp_message(ctx, f"Sorry, I couldn't find a love GIF at the moment.", reply=True)
                 return
             
             embed = Embed(
@@ -229,16 +227,16 @@ class Fun(Cog):
             )
             embed.set_image(url=url["url"])
             embed.set_footer(text=f"Requested by <@!{lover.user.id}> via Tenor")
-            await ctx.channel.send(content=f"<@!{member_id}>!", embed=embed)
+            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
         
         except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ <@!{lover.user.id}> The member <@!{member_id}> is not in the server.")
+            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
         except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ <@!{lover.user.id}> I do not have permission to love this user.")    
+            await send_temp_message(ctx, f"⚠️ I do not have permission to love this user.", reply=True)    
         except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ <@!{lover.user.id}> A network error occurred: {e}")
+            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}") 
+            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
 
     @Cog.command(name="jail")
     async def jail(self, ctx, member: fluxer.User = None):
@@ -250,15 +248,15 @@ class Fun(Cog):
             else:
                 membercheck=member.strip("<@!>")
                 if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ <@!{jailer.user.id}> Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+jail <@Username>**")
+                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
+                                                "Example: **+jail <@Username>**", reply=True)
                     return 
                 member_id = int(membercheck) 
    
             target = await ctx.guild.fetch_member(member_id)
             url = await self.get_gif("jail")
             if not url:
-                await send_temp_message(ctx, f"Sorry <@!{jailer.user.id}>, I couldn't find a jail GIF at the moment.")
+                await send_temp_message(ctx, f"Sorry, I couldn't find a jail GIF at the moment.", reply=True)
                 return
             
             embed = Embed(
@@ -267,16 +265,16 @@ class Fun(Cog):
             )
             embed.set_image(url=url["url"])
             embed.set_footer(text=f"Requested by <@!{jailer.user.id}> via Tenor")
-            await ctx.channel.send(content=f"<@!{member_id}>!", embed=embed)
+            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
         
         except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ <@!{jailer.user.id}> The member <@!{member_id}> is not in the server.")
+            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
         except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ <@!{jailer.user.id}> I do not have permission to jail this user.")    
+            await send_temp_message(ctx, f"⚠️ I do not have permission to jail this user.", reply=True)    
         except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ <@!{jailer.user.id}> A network error occurred: {e}")
+            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}") 
+            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
 
     @Cog.command(name="kiss")
     async def kiss(self, ctx, member: fluxer.User = None):
@@ -288,15 +286,15 @@ class Fun(Cog):
             else:
                 membercheck=member.strip("<@!>")
                 if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ <@!{kisser.user.id}> Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+kiss <@Username>**")
+                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
+                                                "Example: **+kiss <@Username>**", reply=True)
                     return 
                 member_id = int(membercheck) 
    
             target = await ctx.guild.fetch_member(member_id)
             url = await self.get_gif("kiss")
             if not url:
-                await send_temp_message(ctx, f"Sorry <@!{kisser.user.id}>, I couldn't find a kiss GIF at the moment.")
+                await send_temp_message(ctx, f"Sorry, I couldn't find a kiss GIF at the moment.", reply=True)
                 return
             
             embed = Embed(
@@ -305,16 +303,16 @@ class Fun(Cog):
             )
             embed.set_image(url=url["url"])
             embed.set_footer(text=f"Requested by <@!{kisser.user.id}> via Tenor")
-            await ctx.channel.send(content=f"<@!{member_id}>!", embed=embed)
+            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
         
         except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ <@!{kisser.user.id}> The member <@!{member_id}> is not in the server.")
+            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
         except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ <@!{kisser.user.id}> I do not have permission to kiss this user.")    
+            await send_temp_message(ctx, f"⚠️ I do not have permission to kiss this user.", reply=True)    
         except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ <@!{kisser.user.id}> A network error occurred: {e}")
+            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}") 
+            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
 
     @Cog.command(name="cry")
     async def cry(self, ctx, member: fluxer.User = None):
@@ -326,15 +324,15 @@ class Fun(Cog):
             else:
                 membercheck=member.strip("<@!>")
                 if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ <@!{cryer.user.id}> Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+cry <@Username>**")
+                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
+                                                "Example: **+cry <@Username>**", reply=True)
                     return 
                 member_id = int(membercheck) 
    
             target = await ctx.guild.fetch_member(member_id)
             url = await self.get_gif("cry")
             if not url:
-                await send_temp_message(ctx, f"Sorry <@!{cryer.user.id}>, I couldn't find a cry GIF at the moment.")
+                await send_temp_message(ctx, f"Sorry, I couldn't find a cry GIF at the moment.", reply=True)
                 return
             
             embed = Embed(
@@ -343,16 +341,16 @@ class Fun(Cog):
             )
             embed.set_image(url=url["url"])
             embed.set_footer(text=f"Requested by <@!{cryer.user.id}> via Tenor")
-            await ctx.channel.send(content=f"<@!{member_id}>!", embed=embed)
+            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
         
         except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ <@!{cryer.user.id}> The member <@!{member_id}> is not in the server.")
+            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
         except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ <@!{cryer.user.id}> I do not have permission to cry this user.")    
+            await send_temp_message(ctx, f"⚠️ I do not have permission to cry this user.", reply=True)    
         except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ <@!{cryer.user.id}> A network error occurred: {e}")
+            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}") 
+            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
 
     @Cog.command(name="shock")
     async def shock(self, ctx, member: fluxer.User = None):
@@ -364,15 +362,15 @@ class Fun(Cog):
             else:
                 membercheck=member.strip("<@!>")
                 if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ <@!{shocker.user.id}> Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+shock <@Username>**")
+                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
+                                                "Example: **+shock <@Username>**", reply=True)
                     return 
                 member_id = int(membercheck) 
    
             target = await ctx.guild.fetch_member(member_id)
             url = await self.get_gif("shock")
             if not url:
-                await send_temp_message(ctx, f"Sorry <@!{shocker.user.id}>, I couldn't find a shock GIF at the moment.")
+                await send_temp_message(ctx, f"Sorry, I couldn't find a shock GIF at the moment.", reply=True)
                 return
             
             embed = Embed(
@@ -381,16 +379,16 @@ class Fun(Cog):
             )
             embed.set_image(url=url["url"])
             embed.set_footer(text=f"Requested by <@!{shocker.user.id}> via Tenor")
-            await ctx.channel.send(content=f"<@!{member_id}>!", embed=embed)
+            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
         
         except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ <@!{shocker.user.id}> The member <@!{member_id}> is not in the server.")
+            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
         except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ <@!{shocker.user.id}> I do not have permission to shock this user.")    
+            await send_temp_message(ctx, f"⚠️ I do not have permission to shock this user.", reply=True)    
         except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ <@!{shocker.user.id}> A network error occurred: {e}")
+            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}") 
+            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
 
     @Cog.command(name="ragebait")
     async def ragebait(self, ctx, member: fluxer.User = None):
@@ -402,15 +400,15 @@ class Fun(Cog):
             else:
                 membercheck=member.strip("<@!>")
                 if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ <@!{ragebaiter.user.id}> Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+ragebait <@Username>**")
+                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
+                                                "Example: **+ragebait <@Username>**", reply=True)
                     return 
                 member_id = int(membercheck) 
    
             target = await ctx.guild.fetch_member(member_id)
             url = await self.get_gif("ragebait")
             if not url:
-                await send_temp_message(ctx, f"Sorry <@!{ragebaiter.user.id}>, I couldn't find a ragebait GIF at the moment.")
+                await send_temp_message(ctx, f"Sorry, I couldn't find a ragebait GIF at the moment.", reply=True)
                 return
             
             embed = Embed(
@@ -419,16 +417,16 @@ class Fun(Cog):
             )
             embed.set_image(url=url["url"])
             embed.set_footer(text=f"Requested by <@!{ragebaiter.user.id}> via Tenor")
-            await ctx.channel.send(content=f"<@!{member_id}>!", embed=embed)
+            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
         
         except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ <@!{ragebaiter.user.id}> The member <@!{member_id}> is not in the server.")
+            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
         except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ <@!{ragebaiter.user.id}> I do not have permission to ragebait this user.")    
+            await send_temp_message(ctx, f"⚠️ I do not have permission to ragebait this user.", reply=True)    
         except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ <@!{ragebaiter.user.id}> A network error occurred: {e}")
+            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}")    
+            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True)    
 
     @Cog.command(name="meme")
     async def meme(self, ctx, member: fluxer.User = None):
@@ -440,15 +438,15 @@ class Fun(Cog):
             else:
                 membercheck=member.strip("<@!>")
                 if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ <@!{memer.user.id}> Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+meme <@Username>**")
+                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
+                                                "Example: **+meme <@Username>**", reply=True)
                     return 
                 member_id = int(membercheck) 
    
             target = await ctx.guild.fetch_member(member_id)
             url = await self.get_meme()
             if not url:
-                await send_temp_message(ctx, f"Sorry <@!{memer.user.id}>, I couldn't find a meme at the moment.")
+                await send_temp_message(ctx, f"Sorry, I couldn't find a meme at the moment.", reply=True)
                 return
             
             embed = Embed(
@@ -457,16 +455,16 @@ class Fun(Cog):
             )
             embed.set_image(url=url["url"])
             embed.set_footer(text=f"Requested by <@!{memer.user.id}> via Subreddit")
-            await ctx.channel.send(content=f"<@!{member_id}>!", embed=embed)
+            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
         
         except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ <@!{memer.user.id}> The member <@!{member_id}> is not in the server.")
+            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
         except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ <@!{memer.user.id}> I do not have permission to meme this user.")    
+            await send_temp_message(ctx, f"⚠️ I do not have permission to meme this user.", reply=True)    
         except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ <@!{memer.user.id}> A network error occurred: {e}")
+            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}") 
+            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
 
 async def setup(bot):
     """Setup the Moderator cog"""
