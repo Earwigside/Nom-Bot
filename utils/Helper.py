@@ -1,5 +1,5 @@
 import fluxer
-from fluxer import Permissions
+from fluxer import Permissions, NotFound, Forbidden
 import asyncio
 
 async def get_top_role(guild, member):
@@ -7,10 +7,21 @@ async def get_top_role(guild, member):
     member_roles = [role for role in roles if role.id in member.roles]
     return max(member_roles, key=lambda r: r.position, default=None)
 
-async def send_temp_message(ctx, content, delay=5):
-    reply = await ctx.channel.send(content)
-    await asyncio.sleep(delay)
-    await reply.delete()
+async def send_temp_message(ctx, content=None, delay=5, *, embed=None, file=None, reply=False, delete_after=True): 
+    if reply:
+        try:
+            message = await ctx.reply(content, embed=embed, file=file)
+        except NotFound:
+            message = await ctx.channel.send(content, embed=embed, file=file)
+    else:
+        message = await ctx.channel.send(content, embed=embed, file=file)
+    if delete_after:
+        await asyncio.sleep(delay)
+        try:
+            await message.delete()
+        except (NotFound, Forbidden):
+            pass
+    return message
 
 async def has_permission(guild, member, permission):
     roles = await guild.fetch_roles()
