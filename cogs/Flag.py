@@ -10,8 +10,8 @@ from easy_pil import Font, Canvas, Text, Editor, load_image_async
 from urllib.parse import quote
 import sqlite3
 from utils.Helper import send_temp_message
+from utils.Variables import FLAG_ID
 
-FLAG_ID=1586401789647790081
 ASSET_FOLDER = os.path.join(os.path.dirname(__file__), "..", "assets")
 FLAG_FOLDER = os.path.join(ASSET_FOLDER, "flags")
 
@@ -58,7 +58,7 @@ special_flags4 = [
 ]
 #(240, 242, 256)= 248
 special_flags5 = [
-    "Democratic-Republic-of-Kongo.png", "Denmark.png", "Gabon.png", "Monaco.png", "Papua-New-Guinea.png", "San-Marino.png"
+    "Democratic-Republic-of-congo.png", "Denmark.png", "Gabon.png", "Monaco.png", "Papua-New-Guinea.png", "San-Marino.png"
 ]
 #(277, 274)= 275
 special_flags6 = [
@@ -76,7 +76,7 @@ special_flags8 = [
 alternative_answers={
     "Bosnia and Herzegovina": ["bosnia", "bosnia and herzegovina"],
     "Central African Republic": ["central african republic", "CAR"],
-    "Democratic Republic of Kongo": ["democratic republic of congo", "drc", "congo dr", "dr congo"],            
+    "Democratic Republic of congo": ["democratic republic of congo", "drc", "congo dr", "dr congo"],            
     "Dominican Republic": ["dominican republic"],
     "East Timor": ["timor leste", "east timor"],
     "Eswatini": ["eswatini", "swaziland"],
@@ -155,7 +155,7 @@ class FlagGame(Cog):
         flager = await ctx.guild.fetch_member(ctx.author.id)        
         flag_path = self.get_random_flag()
         if not flag_path:
-            await send_temp_message(ctx, f"⚠️ <@!{flager.user.id}> No flags found in the directory!")
+            await send_temp_message(ctx, f"⚠️ No flags found in the directory!", reply=True)
             self.game_active = False
             return
         filename=os.path.basename(flag_path)
@@ -177,7 +177,7 @@ class FlagGame(Cog):
             file = File(fp=image_binary, filename=filename)
 
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ <@!{flager.user.id}> Error loading flag image: {filename}. Error: {str(e)}")
+            await send_temp_message(ctx, f"⚠️ Error loading flag image: {filename}. Error: {str(e)}", reply=True)
             self.game_active = False
             return
         
@@ -224,11 +224,11 @@ class FlagGame(Cog):
         """Starts the flag guessing game."""
         flager = await ctx.guild.fetch_member(ctx.author.id)        
         if ctx.channel.id != FLAG_ID:
-            await send_temp_message(ctx, f"⚠️ <@!{flager.user.id}> This game can only be played in <#{FLAG_ID}>!")
+            await send_temp_message(ctx, f"⚠️ This game can only be played in <#{FLAG_ID}>!", reply=True)
             return
 
         if self.game_active:
-            await send_temp_message(ctx, f"⚠️ <@!{flager.user.id}> A game is already in progress! Please wait for the next round.")
+            await send_temp_message(ctx, f"⚠️ A game is already in progress! Please wait for the next round.", reply=True)
             return
 
         self.game_active = True  # Prevent multiple games from running
