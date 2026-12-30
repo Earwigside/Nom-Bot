@@ -2,6 +2,7 @@ import time
 import fluxer
 from fluxer import Embed
 from fluxer.cog import Cog
+from utils.Helper import send_temp_message
 
 class PingCog(Cog):
     def __init__(self, bot):
@@ -28,7 +29,7 @@ class PingCog(Cog):
         )
         embed.add_field(name="", value="")
         embed.set_footer(text=f"Requested by {author_name}", icon_url=author.avatar_url or "https://i.pinimg.com/originals/02/43/9f/02439f474a39bd22eddfa833c0fb571e.png")
-        await ctx.reply(embed=embed)
+        await send_temp_message(ctx, embed=embed, reply=True, delete_after=False)
         await placeholder.delete()
 
 async def setup(bot):
