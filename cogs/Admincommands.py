@@ -9,10 +9,7 @@ from urllib.parse import urlparse
 import re
 import inspect
 from utils.Helper import has_permission, send_temp_message
-
-ADMIN_CHANNEL_ID = 1579851053451456555
-LAUGHGIF=1580713202985992198
-DB_FILE_PATH = "database/nom.db"
+from utils.Variables import ADMIN_CHANNEL_ID, DB_FILE_PATH
 
 def initialize_db():
     conn = sqlite3.connect(DB_FILE_PATH)
@@ -97,7 +94,7 @@ class Admincoms(Cog):
         locker = await ctx.guild.fetch_member(ctx.author.id)
         await ctx.delete()
         if not await has_permission(ctx.guild, locker, Permissions.MANAGE_CHANNELS):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{locker.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{locker.user.id}> You do not have permission to execute this command.")
             return
         if reason is None:
             await send_temp_message(ctx, f"⚠️ <@!{locker.user.id}> Please provide a reason!\n\n" 
@@ -110,7 +107,7 @@ class Admincoms(Cog):
         # role type is == 0, member type is == 1
         everyone = next((set for set in overwrites if str(set["id"]) == everyone_id and int(set["type"]) == 0), None)
         if everyone is None:
-            await send_temp_message(ctx, f"⚠️ Something went wrong. Please retry it again. <@!{locker.user.id}>")
+            await send_temp_message(ctx, f"⚠️ <@!{locker.user.id}> Something went wrong. Please retry it again.")
             return
         
         allow = int(everyone.get("allow", "0")) if everyone else 0
@@ -128,7 +125,7 @@ class Admincoms(Cog):
             fields=[("Channel", f"<#{ctx.channel.id}>", True), ("Channel ID", str(ctx.channel.id), True), ("Lock time", lock_time, True), ("Reason", reason, False)], footer=True,)
         
         sub_to_db("lock", locker.user.id, reason, lock_time)
-        await ctx.channel.send(embed=embed0)
+        await send_temp_message(ctx, embed=embed0, delete_after=False)
         admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
         await admin_channel.send(embed=embed)
 
@@ -139,7 +136,7 @@ class Admincoms(Cog):
         await ctx.delete()
 
         if not await has_permission(ctx.guild, unlocker, Permissions.MANAGE_CHANNELS):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{unlocker.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{unlocker.user.id}> You do not have permission to execute this command.")
             return
         if reason is None:
             await send_temp_message(ctx, f"⚠️ <@!{unlocker.user.id}> Please provide a reason!\n\n" 
@@ -152,7 +149,7 @@ class Admincoms(Cog):
         # role type is == 0, member type is == 1
         everyone = next((set for set in overwrites if str(set["id"]) == everyone_id and int(set["type"]) == 0), None)
         if everyone is None:
-            await send_temp_message(ctx, f"⚠️ Something went wrong. Please retry it again. <@!{unlocker.user.id}>")
+            await send_temp_message(ctx, f"⚠️ <@!{unlocker.user.id}> Something went wrong. Please retry it again.")
             return
 
         allow = int(everyone.get("allow", "0"))
@@ -170,7 +167,7 @@ class Admincoms(Cog):
             fields=[("Channel", f"<#{ctx.channel.id}>", True), ("Channel ID", str(ctx.channel.id), True), ("Unlock time", unlock_time, True), ("Reason", reason, False)], footer=True,)        
         
         sub_to_db("lock", unlocker.user.id, reason, unlock_time)
-        await ctx.channel.send(embed=embed0)
+        await send_temp_message(ctx, embed=embed0, delete_after=False)
         admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
         await admin_channel.send(embed=embed)
 
@@ -180,7 +177,7 @@ class Admincoms(Cog):
 
         lockdowner = await ctx.guild.fetch_member(ctx.author.id)
         if not await has_permission(ctx.guild, lockdowner, Permissions.MANAGE_CHANNELS):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{lockdowner.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{lockdowner.user.id}> You do not have permission to execute this command.")
             return
 
         if reason is None:
@@ -224,7 +221,7 @@ class Admincoms(Cog):
                     ("Failed", "\n".join(f"<#{channel}>" for channel in failed_channels) or "None", True), ("Reason", reason, False)], footer=True,)     
 
         sub_to_db("lockdown", lockdowner.user.id, reason, lockdown_time)
-        await ctx.channel.send(embed=embed0)
+        await send_temp_message(ctx, embed=embed0, delete_after=False)
         admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
         await admin_channel.send(embed=embed)
 
@@ -233,7 +230,7 @@ class Admincoms(Cog):
         """Unlock every channel in the server."""
         unlockdowner = await ctx.guild.fetch_member(ctx.author.id)
         if not await has_permission(ctx.guild, unlockdowner, Permissions.MANAGE_CHANNELS):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{unlockdowner.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{unlockdowner.user.id}> You do not have permission to execute this command.")
             return
 
         if reason is None:
@@ -277,7 +274,7 @@ class Admincoms(Cog):
                     ("Failed", "\n".join(f"<#{channel_id}>" for channel_id in failed_channels) or "None", True), ("Reason", reason, False)], footer=True,)  
 
         sub_to_db("unlockdown", unlockdowner.user.id, reason, unlockdown_time)
-        await ctx.channel.send(embed=embed0)
+        await send_temp_message(ctx, embed=embed0, delete_after=False)
         admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
         await admin_channel.send(embed=embed)
 
