@@ -16,7 +16,7 @@ from utils.Helper import has_permission, check_role_hierarchy, send_temp_message
 
 ADMIN_CHANNEL_ID = 1579851053451456555
 LAUGHGIF=1580713202985992198
-DB_FILE_PATH = "database/.db"
+DB_FILE_PATH = "database/nom.db"
 
 def initialize_db():
     conn = sqlite3.connect(DB_FILE_PATH)
