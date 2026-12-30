@@ -4,9 +4,7 @@ from fluxer.cog import Cog
 import asyncio
 from datetime import datetime, timedelta, timezone
 from utils.Helper import send_temp_message, has_permission, check_role_hierarchy
-
-ADMIN_CHANNEL_ID = 1579851053451456555
-LAUGHGIF=1580713202985992198
+from utils.Variables import ADMIN_CHANNEL_ID, LAUGHGIF
 
 class Roles(Cog):
     def __init__(self, bot):
@@ -27,14 +25,14 @@ class Roles(Cog):
         addroler = await ctx.guild.fetch_member(ctx.author.id)
         await ctx.delete()
         if not await has_permission(ctx.guild, addroler, Permissions.MANAGE_ROLES):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{addroler.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{addroler.user.id}> You do not have permission to execute this command.")
             return    
         if member is None or role_id is None:
-            await send_temp_message(ctx, f"⚠️ <@!{addroler.user.id}> Please provide all info!\n\n" 
+            await send_temp_message(ctx, f"⚠️ <@!{addroler.user.id}>Please provide all info!\n\n" 
                                            "Example: **+addrole <@Username> <Rolename>**")    
         member_check = member.strip("<@!>")
         if not member_check.isdigit():
-            await send_temp_message(ctx, f"⚠️ <@!{addroler.user.id}> Invalid member! Please make sure the user is in the correct position.\n\n" 
+            await send_temp_message(ctx, f"⚠️ <@!{addroler.user.id}>Invalid member! Please make sure the user is in the correct position.\n\n" 
                                            "Example: **+addrole <@Username>**")        
             return
         member_id = int(member_check)
@@ -50,25 +48,25 @@ class Roles(Cog):
             roles = await ctx.guild.fetch_roles()
             role = next((r for r in roles if r.id == role_id), None)
             if role is None:
-                await send_temp_message(ctx, f"❌ The role does not exist. Please try again. <@!{addroler.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{addroler.user.id}> The role does not exist. Please try again.")
                 return
             guild_data = await ctx._http.get_guild(ctx.guild.id)
             owner_id = int(guild_data["owner_id"])
 
             if member_id == owner_id:
-                await send_temp_message(ctx, f"❌ You can not add a role to the server owner. <@!{addroler.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{addroler.user.id}> You can not add a role to the server owner.")
                 return
             
             if target_member.user.bot:
-                await send_temp_message(ctx, f"❌ You can not add a role to the server bots. <@!{addroler.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{addroler.user.id}> You can not add a role to the server bots.")
                 return
             
             if member_id == ctx.author.id:
-                await send_temp_message(ctx, f"❌ You can not add a role to yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}> <@!{addroler.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{addroler.user.id}> You can not add a role to yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}>")
                 return
 
             if not await check_role_hierarchy(ctx.guild, addroler, target_member):
-                await send_temp_message(ctx, f"❌ You can not add a role to a member with equal or higher role than yours. <@!{addroler.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{addroler.user.id}> You can not add a role to a member with equal or higher role than yours.")
                 return
             
             addrole_timestamp = int(datetime.now(timezone.utc).timestamp())
@@ -85,13 +83,13 @@ class Roles(Cog):
                 fields=[(f"⚠️ Wait <@!{addroler.user.id}>:", f"The member <@!{member_id}> already has this role <@&{role_id}>.", False)], footer=True)
             
             if role_id in target_member.roles:
-                await ctx.channel.send(embed=embed2)
+                await send_temp_message(ctx, embed=embed2, delete_after=False)
                 return
 
             await target_member.add_role(role_id)
             admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
             await admin_channel.send(embed=embed)
-            await ctx.channel.send(embed=embed0)
+            await send_temp_message(ctx, embed=embed0, delete_after=False)
 
         except fluxer.NotFound:
             await send_temp_message(ctx, f"❌ <@!{addroler.user.id}> The user <@!{member_id}> left the this server or does not exist")
@@ -108,7 +106,7 @@ class Roles(Cog):
         unaddroler = await ctx.guild.fetch_member(ctx.author.id)
         await ctx.delete()
         if not await has_permission(ctx.guild, unaddroler, Permissions.MANAGE_ROLES):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{unaddroler.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{unaddroler.user.id}> You do not have permission to execute this command.")
             return   
         if member is None or role_id is None:
             await send_temp_message(ctx, f"⚠️ <@!{unaddroler.user.id}> Please provide all info!\n\n" 
@@ -121,8 +119,8 @@ class Roles(Cog):
         member_id = int(member_check)
         role_check = role_id.strip("<@&>")
         if not role_check.isdigit():
-            await send_temp_message(ctx, f"⚠️ <@!{unaddroler.user.id}> Invalid Rolename or RoleID! Please make sure the role is correct.\n\n" 
-                                           "Example: **+removerole <@Username> <Rolename or RoleID>**")      
+            await send_temp_message(ctx, f"⚠️ <@!{unaddroler.user.id}> Invalid Rolename or Role ID! Please make sure the role is correct.\n\n" 
+                                           "Example: **+removerole <@Username> <Rolename or Role ID>**")      
             return  
         member_id = int(member_check)    
         role_id = int(role_check)  
@@ -131,25 +129,25 @@ class Roles(Cog):
             roles = await ctx.guild.fetch_roles()
             role = next((r for r in roles if r.id == role_id), None)
             if role is None:
-                await send_temp_message(ctx, f"❌ The role does not exist. Please try again. <@!{unaddroler.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{unaddroler.user.id}> The role does not exist. Please try again.")
                 return
             guild_data = await ctx._http.get_guild(ctx.guild.id)
             owner_id = int(guild_data["owner_id"])
 
             if member_id == owner_id:
-                await send_temp_message(ctx, f"❌ You can not remove a role from the server owner. <@!{unaddroler.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{unaddroler.user.id}> You can not remove a role from the server owner.")
                 return
             
             if target_member.user.bot:
-                await send_temp_message(ctx, f"❌ You can not remove a role from the server bots. <@!{unaddroler.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{unaddroler.user.id}> You can not remove a role from the server bots.")
                 return
             
             if member_id == ctx.author.id:
-                await send_temp_message(ctx, f"❌ You can not remove a role from yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}> <@!{unaddroler.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{unaddroler.user.id}> You can not remove a role from yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}>")
                 return
 
             if not await check_role_hierarchy(ctx.guild, unaddroler, target_member):
-                await send_temp_message(ctx, f"❌ You can not remove a role to a member with equal or higher role than yours. <@!{unaddroler.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{unaddroler.user.id}> You can not remove a role to a member with equal or higher role than yours.")
                 return
             
             unaddrole_timestamp = int(datetime.now(timezone.utc).timestamp())
@@ -166,13 +164,13 @@ class Roles(Cog):
                 fields=[(f"⚠️ Wait <@!{unaddroler.user.id}>:", f"The member <@!{member_id}> does not have this role <@&{role_id}>.", False)], footer=True)
             
             if role_id not in target_member.roles:
-                await ctx.channel.send(embed=embed2)
+                await send_temp_message(ctx, embed=embed2, delete_after=False)
                 return
 
             await target_member.remove_role(role_id)
             admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
             await admin_channel.send(embed=embed)
-            await ctx.channel.send(embed=embed0)
+            await send_temp_message(ctx, embed=embed0, delete_after=False)
         
         except fluxer.NotFound:
             await send_temp_message(ctx, f"❌ <@!{unaddroler.user.id}> The user <@!{member_id}> left the this server or does not exist")
