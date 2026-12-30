@@ -1,12 +1,7 @@
 import fluxer
 from fluxer.cog import Cog
 import sqlite3
-
-RULE_CHANNEL_ID = 1579851053451456538
-ROLE_ID = 1580652804811264001
-EMOJI = ":check_mark_button:"
-RULESGIF= 1580680229393793024
-DB_FILE_PATH = "database/nom.db"
+from utils.Variables import RULES_CHANNEL_ID, RULEROLE_ID, EMOJI, RULESGIF, DB_FILE_PATH
 
 def initialize_db():
     conn = sqlite3.connect(DB_FILE_PATH)
@@ -49,7 +44,7 @@ class Automatik(Cog):
         if self.rules_initialized:
             return
         try:
-            rule_channel = await self.bot.fetch_channel(RULE_CHANNEL_ID)
+            rule_channel = await self.bot.fetch_channel(RULES_CHANNEL_ID)
             if rule_channel is None:
                 print("Error: Rules channel not found.")
                 return
@@ -171,7 +166,7 @@ class Automatik(Cog):
             if str(reaction.user_id) == str(self.bot.user.id):
                 return
             # Check channel
-            if int(reaction.channel_id) != int(RULE_CHANNEL_ID):
+            if int(reaction.channel_id) != int(RULES_CHANNEL_ID):
                 return
             # Check emoji
             if str(reaction.emoji) != EMOJI:
@@ -191,13 +186,13 @@ class Automatik(Cog):
             guild = await self.bot.fetch_guild(reaction.guild_id)
             member = await guild.fetch_member(reaction.user_id)
             roles = await guild.fetch_roles()
-            role = next((r for r in roles if str(r.id) == str(ROLE_ID)), None)
+            role = next((r for r in roles if str(r.id) == str(RULEROLE_ID)), None)
 
             if role is None:
                 return            
             if member is None:
                 return
-            if member.has_role(ROLE_ID):
+            if member.has_role(RULEROLE_ID):
                 return
             await member.add_role(int(role.id))
 
