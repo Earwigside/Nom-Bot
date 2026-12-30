@@ -12,10 +12,7 @@ from docx import Document
 from docx.shared import Inches, Pt
 from docx.shared import RGBColor
 from utils.Helper import has_permission, check_role_hierarchy, send_temp_message
-
-ADMIN_CHANNEL_ID = 1579851053451456555
-LAUGHGIF=1580713202985992198
-DB_FILE_PATH = "database/nom.db"
+from utils.Variables import ADMIN_CHANNEL_ID, LAUGHGIF, DB_FILE_PATH
 
 def initialize_db():
     conn = sqlite3.connect(DB_FILE_PATH)
@@ -247,7 +244,7 @@ class Maincoms(Cog):
         kicker = await ctx.guild.fetch_member(ctx.author.id)
         await ctx.delete()
         if not await has_permission(ctx.guild, kicker, Permissions.KICK_MEMBERS):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{kicker.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{kicker.user.id}> You do not have permission to execute this command.")
             return
         if member is None or reason is None:
             await send_temp_message(ctx, f"⚠️ <@!{kicker.user.id}> Please add all infos! \n\n" 
@@ -280,15 +277,15 @@ class Maincoms(Cog):
             owner_id = int(guild_data["owner_id"])
 
             if member_id == owner_id:
-                await send_temp_message(ctx, f"❌ You can not kick the server owner. <@!{kicker.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{kicker.user.id}> You can not kick the server owner.")
                 return
             
             if target.bot:
-                await send_temp_message(ctx, f"❌ You can not kick server bots. <@!{kicker.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{kicker.user.id}> You can not kick server bots.")
                 return
             
             if member_id == ctx.author.id:
-                await send_temp_message(ctx, f"❌ You can not kick yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}> <@!{kicker.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{kicker.user.id}> You can not kick yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}>")
                 return
             
             try:
@@ -301,7 +298,7 @@ class Maincoms(Cog):
 
             if target_member is not None:
                 if not await check_role_hierarchy(ctx.guild, kicker, target_member):
-                    await send_temp_message(ctx, f"❌ You can not kick a member with equal or higher role than yours. <@!{kicker.user.id}>")
+                    await send_temp_message(ctx, f"❌ <@!{kicker.user.id}> You can not kick a member with equal or higher role than yours.")
                     return
 
             kick_timestamp = int(datetime.now(timezone.utc).timestamp())
@@ -341,11 +338,12 @@ class Maincoms(Cog):
                 await target.send(embed=embed0)  # Try sending the DM
             except fluxer.HTTPException:
                 await send_temp_message(ctx, f"<@!{kicker.user.id}> I could not dm the user: <@!{member_id}>")
-            await ctx.channel.send(f"<@!{kicker.user.id}> you kicked <@!{member_id}> from the server")         
+            await send_temp_message(ctx, f"<@!{kicker.user.id}> you kicked <@!{member_id}> from the server")         
             await ctx.guild.kick(member_id, reason=reason)
             admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
             await admin_channel.send(embed=embed)
-            await ctx.channel.send(embed=embed1)
+            await send_temp_message(ctx, embed=embed1, delete_after=False)
+
         except fluxer.NotFound:
             await send_temp_message(ctx, f"⚠️ <@!{kicker.user.id}> The user <@!{member_id}> does not exist!")
         except fluxer.Forbidden:
@@ -362,7 +360,7 @@ class Maincoms(Cog):
         banner = await ctx.guild.fetch_member(ctx.author.id)
         await ctx.delete()
         if not await has_permission(ctx.guild, banner, Permissions.BAN_MEMBERS):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{banner.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{banner.user.id}> You do not have permission to execute this command.")
             return
         if member is None or reason is None:
             await send_temp_message(ctx, f"⚠️ <@!{banner.user.id}> Please add all infos! \n\n" 
@@ -395,15 +393,15 @@ class Maincoms(Cog):
             owner_id = int(guild_data["owner_id"])
 
             if member_id == owner_id:
-                await send_temp_message(ctx, f"❌ You can not ban the server owner. <@!{banner.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{banner.user.id}> You can not ban the server owner.")
                 return
             
             if target.bot:
-                await send_temp_message(ctx, f"❌ You can not ban server bots. <@!{banner.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{banner.user.id}> You can not ban server bots.")
                 return
             
             if member_id == ctx.author.id:
-                await send_temp_message(ctx, f"❌ You can not ban yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}> <@!{banner.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{banner.user.id}> You can not ban yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}>")
                 return
 
             try:
@@ -413,7 +411,7 @@ class Maincoms(Cog):
 
             if target_member is not None:
                 if not await check_role_hierarchy(ctx.guild, banner, target_member):
-                    await send_temp_message(ctx, f"❌ You can not ban a member with equal or higher role than yours. <@!{banner.user.id}>")
+                    await send_temp_message(ctx, f"❌ <@!{banner.user.id}> You can not ban a member with equal or higher role than yours.")
                     return
         
             ban_timestamp = int(datetime.now(timezone.utc).timestamp())
@@ -455,7 +453,7 @@ class Maincoms(Cog):
                 await target.send(embed=embed0)  # Try sending the DM
             except fluxer.HTTPException:
                 await send_temp_message(ctx, f"<@!{banner.user.id}> I could not dm the user: <@!{member_id}>")
-            await ctx.channel.send(f"<@!{banner.user.id}> you banned <@!{member_id}> from the server")         
+            await send_temp_message(ctx, f"<@!{banner.user.id}> you banned <@!{member_id}> from the server")         
             # Create transcript before banning
             # try:
             #     print(inspect.signature(ctx._http.get_guild_channels))
@@ -472,7 +470,8 @@ class Maincoms(Cog):
             await ctx.guild.ban(member_id, reason=reason)
             admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
             await admin_channel.send(embed=embed)
-            await ctx.channel.send(embed=embed1)
+            await send_temp_message(ctx, embed=embed1, delete_after=False)
+
         except fluxer.NotFound:
             await send_temp_message(ctx, f"⚠️ <@!{banner.user.id}> The user <@!{member_id}> does not exist!")
         except fluxer.Forbidden:
@@ -489,7 +488,7 @@ class Maincoms(Cog):
         unbanner = await ctx.guild.fetch_member(ctx.author.id)
         await ctx.delete()
         if not await has_permission(ctx.guild, unbanner, Permissions.BAN_MEMBERS):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{unbanner.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{unbanner.user.id}> You do not have permission to execute this command.")
             return
         if member is None or reason is None:
             await send_temp_message(ctx, f"⚠️ <@!{unbanner.user.id}> Please add all infos!\n\n" 
@@ -524,7 +523,7 @@ class Maincoms(Cog):
                 wrongtarget = None 
 
             if wrongtarget is not None:
-                await send_temp_message(ctx, f"❌ This member is not banned and is currently in the server! <@!{unbanner.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{unbanner.user.id}> This member is not banned and is currently in the server!")
                 return
 
             unban_timestamp = int(datetime.now(timezone.utc).timestamp())
@@ -550,11 +549,11 @@ class Maincoms(Cog):
             )
             # Log the unban action to the JSON file
             log_to_db("unban", member_id, unbanner.user.id, reason, unban_time, image_url=image_url)
-            await ctx.channel.send(f"<@!{unbanner.user.id}> you unbanned <@!{member_id}> from the server")  
+            await send_temp_message(ctx, f"<@!{unbanner.user.id}> you unbanned <@!{member_id}> from the server")  
             await ctx.guild.unban(member_id, reason=reason)
             admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
             await admin_channel.send(embed=embed)
-            await ctx.channel.send(embed=embed1)
+            await send_temp_message(ctx, embed=embed1, delete_after=False)
 
         except fluxer.NotFound:
             await send_temp_message(ctx, f"⚠️ <@!{unbanner.user.id}> The user <@!{member_id}> does not exist!")
@@ -572,7 +571,7 @@ class Maincoms(Cog):
         timeouter = await ctx.guild.fetch_member(ctx.author.id)
         await ctx.delete()
         if not await has_permission(ctx.guild, timeouter, Permissions.MODERATE_MEMBERS):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{timeouter.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{timeouter.user.id}> You do not have permission to execute this command.")
             return
         if member is None or duration is None or reason is None:
             await send_temp_message(ctx, f"⚠️ <@!{timeouter.user.id}> Please add all infos! \n\n" 
@@ -598,19 +597,19 @@ class Maincoms(Cog):
             owner_id = int(guild_data["owner_id"])
 
             if member_id == owner_id:
-                await send_temp_message(ctx, f"❌ You can not timeout the server owner. <@!{timeouter.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{timeouter.user.id}> You can not timeout the server owner.")
                 return
             
             if target.user.bot:
-                await send_temp_message(ctx, f"❌ You can not timeout server bots. <@!{timeouter.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{timeouter.user.id}> You can not timeout server bots.")
                 return
             
             if member_id == ctx.author.id:
-                await send_temp_message(ctx, f"❌ You can not timeout yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}> <@!{timeouter.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{timeouter.user.id}> You can not timeout yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}>")
                 return
 
             if not await check_role_hierarchy(ctx.guild, timeouter, target):
-                await send_temp_message(ctx, f"❌ You can not timeout a member with equal or higher role than yours. <@!{timeouter.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{timeouter.user.id}> You can not timeout a member with equal or higher role than yours.")
                 return
         
             timeout_until = datetime.now(timezone.utc) + timedelta(minutes=duration)
@@ -651,10 +650,10 @@ class Maincoms(Cog):
                 await target.user.send(embed=embed0)  # Try sending the DM
             except fluxer.HTTPException:
                 await send_temp_message(ctx, f"<@!{timeouter.user.id}> I could not dm the user: <@!{member_id}>")
-            await ctx.channel.send(f"<@!{timeouter.user.id}> you timeouted <@!{member_id}> for {duration} minutes.")  
+            await send_temp_message(ctx, f"<@!{timeouter.user.id}> you timeouted <@!{member_id}> for {duration} minutes.")  
             admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
             await admin_channel.send(embed=embed)
-            await ctx.channel.send(embed=embed1)
+            await send_temp_message(ctx, embed=embed1, delete_after=False)
 
         except fluxer.NotFound:
             await send_temp_message(ctx, f"⚠️ <@!{timeouter.user.id}> The user <@!{member_id}> is either not a member of this server or does not exist.")
@@ -663,9 +662,9 @@ class Maincoms(Cog):
         except fluxer.HTTPException as e:
             await send_temp_message(ctx, f"⚠️ <@!{timeouter.user.id}> A network error occurred: {e}")
         except ValueError:
-            await send_temp_message(ctx, "⚠️ Invalid duration! It must be a whole number (e.g., `5`, `10`, `30`).")
+            await send_temp_message(ctx, f"⚠️ <@!{timeouter.user.id}> Invalid duration! It must be a whole number (e.g., `5`, `10`, `30`).")
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}") 
+            await send_temp_message(ctx, f"⚠️ <@!{timeouter.user.id}> An unexpected error occurred: {e}") 
 
 async def setup(bot):
     """Setup the Moderator cog"""
