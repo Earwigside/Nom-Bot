@@ -13,10 +13,7 @@ from docx.shared import Inches, Pt
 import inspect
 from docx.shared import RGBColor
 from utils.Helper import has_permission, check_role_hierarchy, send_temp_message
-
-ADMIN_CHANNEL_ID = 1579851053451456555
-LAUGHGIF=1580713202985992198
-DB_FILE_PATH = "database/nom.db"
+from utils.Variables import ADMIN_CHANNEL_ID, LAUGHGIF, DB_FILE_PATH
 
 def initialize_db():
     conn = sqlite3.connect(DB_FILE_PATH)
@@ -122,7 +119,7 @@ class Modcoms(Cog):
         warner = await ctx.guild.fetch_member(ctx.author.id)
         await ctx.delete()
         if not await has_permission(ctx.guild, warner, Permissions.MANAGE_MESSAGES):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{warner.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{warner.user.id}> You do not have permission to execute this command.")
             return
         if member is None or reason is None:
             await send_temp_message(ctx, f"⚠️ <@!{warner.user.id}> Please add all infos! \n\n" 
@@ -146,19 +143,19 @@ class Modcoms(Cog):
             owner_id = int(guild_data["owner_id"])
 
             if member_id == owner_id:
-                await send_temp_message(ctx, f"❌ You can not warn the server owner. <@!{warner.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{warner.user.id}> You can not warn the server owner.")
                 return
             
             if target.user.bot:
-                await send_temp_message(ctx, f"❌ You can not warn server bots. <@!{warner.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{warner.user.id}> You can not warn server bots.")
                 return
             
             if member_id == ctx.author.id:
-                await send_temp_message(ctx, f"❌ You can not warn yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}> <@!{warner.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{warner.user.id}> You can not warn yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}>")
                 return
 
             if not await check_role_hierarchy(ctx.guild, warner, target):
-                await send_temp_message(ctx, f"❌ You can not ban a member with equal or higher role than yours. <@!{warner.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{warner.user.id}> You can not ban a member with equal or higher role than yours.")
                 return
         
             warn_timestamp = int(datetime.now(timezone.utc).timestamp())
@@ -194,8 +191,8 @@ class Modcoms(Cog):
                 await target.user.send(embed=embed0)
             except fluxer.HTTPException:
                 await send_temp_message(ctx, f"<@!{warner.user.id}> I could not dm the user: <@!{member_id}>")
-            await ctx.channel.send(f"<@!{warner.user.id}> You warned <@!{member_id}>") 
-            await ctx.channel.send(embed=embed1)             
+            await send_temp_message(ctx, f"<@!{warner.user.id}> You warned <@!{member_id}>") 
+            await send_temp_message(ctx, embed=embed1, delete_after=False)             
             admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
             await admin_channel.send(embed=embed)
     
@@ -209,24 +206,24 @@ class Modcoms(Cog):
             await send_temp_message(ctx, f"⚠️ <@!{warner.user.id}> An unexpected error occurred: {e}")
 
     # Warning amount command
-    @Cog.command(name="check")
-    async def check(self, ctx, member: fluxer.User = None):
+    @Cog.command(name="warnings")
+    async def warnings(self, ctx, member: fluxer.User = None):
         """Show all warnings of a member."""
         viewer = await ctx.guild.fetch_member(ctx.author.id)
         await ctx.delete()
         if not await has_permission(ctx.guild, viewer, Permissions.MANAGE_MESSAGES):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{viewer.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{viewer.user.id}> You do not have permission to execute this command.")
             return
 
         if member is None:
             await send_temp_message(ctx, f"⚠️ <@!{viewer.user.id}> Please add all infos!\n\n" 
-                                        "Example: **+check <@Username>**")
+                                        "Example: **+warnings <@Username>**")
             return
 
         member_clean = member.strip("<@!>")
         if not member_clean.isdigit():
             await send_temp_message(ctx, f"❌ <@!{viewer.user.id}> Invalid member! Please make sure the member is correct.\n\n"
-                                        "Example: **+check <@Username>**")
+                                        "Example: **+warnings <@Username>**")
             return
 
         member_id = int(member_clean)
@@ -276,7 +273,7 @@ class Modcoms(Cog):
         clearer = await ctx.guild.fetch_member(ctx.author.id)
         await ctx.delete()
         if not await has_permission(ctx.guild, clearer, Permissions.MANAGE_MESSAGES):
-            await send_temp_message(ctx, f"❌ You do not have permission to execute this command. <@!{clearer.user.id}>")
+            await send_temp_message(ctx, f"❌ <@!{clearer.user.id}> You do not have permission to execute this command.")
             return
 
         if member is None:
@@ -304,19 +301,19 @@ class Modcoms(Cog):
             owner_id = int(guild_data["owner_id"])
 
             if member_id == owner_id:
-                await send_temp_message(ctx, f"❌ You can not clear warnings from the server owner. <@!{clearer.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{clearer.user.id}> You can not clear warnings from the server owner.")
                 return
             
             if target.user.bot:
-                await send_temp_message(ctx, f"❌ You can not clear warnings from the server bots. <@!{clearer.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{clearer.user.id}> You can not clear warnings from the server bots.")
                 return
             
             if member_id == ctx.author.id:
-                await send_temp_message(ctx, f"❌ You can not clear your own warnings yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}> <@!{clearer.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{clearer.user.id}> You can not clear your own warnings yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}>")
                 return
 
             if not await check_role_hierarchy(ctx.guild, clearer, target):
-                await send_temp_message(ctx, f"❌ You can not clear the warnings of a member with equal or higher role than yours. <@!{clearer.user.id}>")
+                await send_temp_message(ctx, f"❌ <@!{clearer.user.id}> You can not clear the warnings of a member with equal or higher role than yours.")
                 return
 
             warnings = get_user_warnings(member_id)
@@ -374,10 +371,10 @@ class Modcoms(Cog):
             except fluxer.HTTPException:
                 await send_temp_message(ctx, f"<@!{clearer.user.id}> I could not dm the user: <@!{member_id}>")
 
-            await ctx.channel.send(f"<@!{clearer.user.id}> cleared {cleared_text} from the member <@!{member_id}>")              
+            await send_temp_message(ctx, f"<@!{clearer.user.id}> You cleared {cleared_text} from the member <@!{member_id}>")              
             admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
             await admin_channel.send(embed=embed)
-            await ctx.channel.send(embed=embed1)
+            await send_temp_message(ctx, embed=embed1, delete_after=False)
 
         except fluxer.NotFound:
             await send_temp_message(ctx, f"⚠️ <@!{clearer.user.id}> The user <@!{member_id}> is not in the server!")
