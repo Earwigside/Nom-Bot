@@ -219,7 +219,7 @@ class TicTacToe(Cog):
                 self.pending_requests.pop(player_id, None)
                 if player_id in self.active_games:
                     return
-                game = TicTacToeGame(ctx.author, self.bot.user)
+                game = TicTacToeGame(self.bot, ctx.author, self.bot.user)
                 self.active_games[player_id] = game
             
             await game.start(ctx)
@@ -241,7 +241,7 @@ class TicTacToe(Cog):
                 # If the joining player had their own pending request,
                 # cancel that request too.
                 self.pending_requests.pop(player_id, None)
-                game = TicTacToeGame(player1, ctx.author)
+                game = TicTacToeGame(self.bot, player1, ctx.author)
                 self.active_games[player1.id] = game
                 self.active_games[player_id] = game
 
@@ -261,7 +261,8 @@ class TicTacToe(Cog):
         await self.make_move(ctx, position, "o")
 
 class TicTacToeGame:
-    def __init__(self, player1, player2):
+    def __init__(self, bot, player1, player2):
+        self.bot = bot
         self.player1 = player1
         self.player2 = player2
         self.turn = player1
