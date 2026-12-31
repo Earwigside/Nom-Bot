@@ -8,7 +8,7 @@ import datetime
 from datetime import timezone
 from urllib.parse import urlparse
 from utils.Helper import send_temp_message
-from utils.Variables import DB_FILE_PATH, LINKCHANNEL
+from utils.Variables import DB_FILE_PATH, BOTCHANNEL
 
 def create_table():
     """Ensure the whitelist table exists in the database."""
