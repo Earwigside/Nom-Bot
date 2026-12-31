@@ -236,35 +236,46 @@ class Fun(Cog):
             return None
 
     async def get_meme(self):
-        """Fetch a random finished meme."""
-        url = "https://meme-api.com/gimme"
+        """Fetch a random finished meme from KLIPY."""
+        url = f"https://api.klipy.com/api/v1/{KLIPY_API_KEY}/static-memes/trending"
 
+        params = {
+            "page": 1,
+            "per_page": 50,
+            "locale": "en_US",
+            "content_filter": "low"
+        }
         try:
-            async with self.session.get(url) as response:
+            async with self.session.get(url, params=params) as response:
                 if response.status != 200:
+                    print(f"KLIPY API Error: {response.status}")
                     return None
-
                 data = await response.json()
-
-                if data.get("nsfw") or data.get("spoiler"):
+                if not data.get("result"):
                     return None
-
-                meme_url = data.get("url")
-
+                memes = data.get("data", {}).get("data", [])
+                if not memes:
+                    return None
+                meme = random.choice(memes)
+                files = meme.get("file", {})
+                meme_url = (
+                    files.get("hd", {}).get("png", {}).get("url")
+                    or files.get("hd", {}).get("webp", {}).get("url")
+                    or files.get("md", {}).get("png", {}).get("url")
+                    or files.get("md", {}).get("webp", {}).get("url")
+                )
                 if not meme_url or not meme_url.startswith("https://"):
                     return None
-
                 return {
                     "url": meme_url,
-                    "title": data.get("title", "Random Meme"),
-                    "subreddit": data.get("subreddit", "memes"),
-                    "author": data.get("author", "Unknown"),
-                    "post": data.get("postLink")
+                    "title": meme.get("title", "Random Meme"),
+                    "subreddit": "KLIPY",
+                    "author": "KLIPY",
+                    "post": None
                 }
-
-        except (asyncio.TimeoutError, aiohttp.ClientError):
+        except (asyncio.TimeoutError, aiohttp.ClientError) as e:
             return None
-        except Exception:
+        except Exception as e:
             return None
 
     def register_funcommand(self, command_name):
