@@ -19,8 +19,8 @@ EMOJI = ":check_mark_button:"
 # Random gif in the Rules message
 RULESGIF= 158068022939379302
 
-# Links command only allowed in this channel
-LINKCHANNEL = 1582823819872043010
+# Some commands only allowed in this channel
+BOTCHANNEL = 1582823819872043010
 
 # Flag game allowed in this channel
 FLAG_ID=1586401789647790081
@@ -36,3 +36,6 @@ DB_FILE_PATH = "database/nom.db"
 
 # Tictactoe channel
 TTT_CHANNEL_ID = 1587226595423170560
+
+#Invite Link to the Server
+INVITE_LINK="https://fluxer.gg/Wi6YPGy1"
