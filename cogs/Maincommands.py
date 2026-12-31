@@ -743,7 +743,7 @@ class Maincoms(Cog):
                 fields=[("Username", f"<@!{member_id}>", True), ("Reason", reason, False)],
                 footer=True
             )
-            log_to_db("untimeout", member_id, untimeouter.user.id, reason, "Timeout removed")
+            log_to_db("untimeout", member_id, untimeouter.user.id, reason, untimeout_time)
             try:
                 await target.user.send(embed=embed0)
             except fluxer.HTTPException:
