@@ -715,7 +715,9 @@ class Maincoms(Cog):
             if not getattr(target, "communication_disabled_until", None):
                 await send_temp_message(ctx, f"⚠️ <@!{untimeouter.user.id}> This member is not currently timed out.")
                 return
-
+    
+            untimeout_timestamp = int(datetime.now(timezone.utc).timestamp())
+            untimeout_time = f"<t:{untimeout_timestamp}:F>"
             # Remove timeout
             await target.timeout(until=None, reason=reason)
             color = int("008000", 16)
@@ -724,7 +726,7 @@ class Maincoms(Cog):
                 description=f"Hey <@!{member_id}>, your timeout has been removed.",
                 color=color,
                 target=target,
-                fields=[("Username", f"<@!{member_id}>", True), ("Your user ID", member_id, True), ("Reason", reason, False)],
+                fields=[("Username", f"<@!{member_id}>", True), ("Your user ID", member_id, True), ("Timeout remove time", untimeout_time, True), ("Reason", reason, False)],
                 footer=True,
             )
             embed = self.make_moderation_embed(
@@ -732,7 +734,7 @@ class Maincoms(Cog):
                 description=f"<@!{member_id}>'s timeout has been removed by <@!{untimeouter.user.id}>.",
                 color=color,
                 target=target,
-                fields=[("Username", f"<@!{member_id}>", True), ("User ID", member_id, True), ("Reason", reason, False)],
+                fields=[("Username", f"<@!{member_id}>", True), ("User ID", member_id, True), ("Timeout remove time", untimeout_time, True), ("Reason", reason, False)],
                 footer=True
             )
             embed1 = self.make_moderation_embed(
@@ -740,7 +742,7 @@ class Maincoms(Cog):
                 description=f"<@!{member_id}>'s timeout has been removed.",
                 color=color,
                 target=target,
-                fields=[("Username", f"<@!{member_id}>", True), ("Reason", reason, False)],
+                fields=[("Username", f"<@!{member_id}>", True), ("Timeout remove time", untimeout_time, True)],
                 footer=True
             )
             log_to_db("untimeout", member_id, untimeouter.user.id, reason, untimeout_time)
