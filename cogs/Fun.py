@@ -1,26 +1,171 @@
 from fluxer import Embed 
+import sqlite3
 import fluxer
 from fluxer.cog import Cog
 import random
 import aiohttp
 import asyncio
+import re
 import os 
 from utils.Helper import send_temp_message
-from utils.Variables import KLIPY_API_KEY
+from utils.Variables import KLIPY_API_KEY, DB_FILE_PATH, BOTCHANNEL
+
+def initialize_db():
+    conn = sqlite3.connect(DB_FILE_PATH)
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS Funcommand_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            Funcommand TEXT UNIQUE NOT NULL
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+def sub_to_db(Funcommand):
+    conn = sqlite3.connect(DB_FILE_PATH)
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT OR IGNORE INTO Funcommand_logs (Funcommand)
+        VALUES (?)
+    """, (Funcommand,))
+    conn.commit()
+    conn.close()
+
+def remove_from_db(Funcommand):
+    conn = sqlite3.connect(DB_FILE_PATH)
+    cursor = conn.cursor()
+    cursor.execute("""
+        DELETE FROM Funcommand_logs
+        WHERE Funcommand = ?
+    """, (Funcommand,))
+    deleted = cursor.rowcount > 0
+    conn.commit()
+    conn.close()
+    return deleted
+
+def get_all_funcommands():
+    conn = sqlite3.connect(DB_FILE_PATH)
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT Funcommand
+        FROM Funcommand_logs
+        ORDER BY Funcommand ASC
+    """)
+    commands = [row[0] for row in cursor.fetchall()]
+    conn.close()
+    return commands
+
+BLOCKED_FUN_WORDS = {
+    # Pornography
+    "porn", "porno", "pornography", "pornographic",
+    "xxx", "nsfw", "nsfl", "18plus", "adultcontent",
+    "onlyfans", "rule34", "r34", "xvideos", "xnxx",
+    "xhamster", "redtube", "pornhub",
+
+    # Nudity
+    "nude", "nudes", "nudity", "naked", "nakedd",
+    "topless", "bottomless", "undressed", "undressing",
+    "strip", "stripping", "stripper", "exposed",
+
+    # Sexual terminology
+    "sex", "sexual", "sexy", "sexually", "intercourse",
+    "orgasm", "orgasms", "masturbation", "masturbate",
+    "masturbating", "ejaculation", "ejaculate",
+    "blowjob", "handjob", "footjob", "deepthroat",
+    "fingering", "penetration", "threesome", "orgy",
+    "gangbang", "foursome", "swinger", "swinging",
+    "foreplay", "erotic", "erotica",
+
+    # Sexual body-related terms
+    "penis", "dick", "cock", "cocks", "dildo",
+    "vagina", "pussy", "clitoris", "clit",
+    "boobs", "tits", "breasts", "nipples",
+    "balls", "testicles", "scrotum", "butthole",
+    "anus", "anal", "buttsex",
+
+    # Sexual fluids and acts
+    "cum", "cumming", "semen", "sperm",
+    "creampie", "squirting", "facial",
+    "bukkake", "watersports",
+
+    # Fetishes
+    "fetish", "bdsm", "bondage", "dominatrix",
+    "domination", "submission", "sadism", "masochism",
+    "footfetish", "feetfetish", "vore", "furrysex",
+    "inflation", "exhibitionism", "voyeurism",
+
+    # Sexual orientations / explicit themes
+    "hentai", "ecchi", "yaoi", "yuri", "doujin",
+    "rule34", "lewd", "smut", "ahegao",
+
+    # Insults / explicit language
+    "motherfucker", "motherfuckers", "fuck",
+    "fucking", "fucked", "fucker", "fuckers",
+    "shit", "shitty", "bullshit",
+    "bitch", "bitches", "bastard",
+    "asshole", "assholes", "dickhead",
+    "slut", "sluts", "whore", "whores",
+    "twat", "wanker", "cunt",
+
+    # German terminology
+    "porno", "pornofilm", "nacktbilder",
+    "nackt", "nacktheit", "sexfilm",
+    "geschlechtsverkehr", "wichsen", "wixxer",
+    "schwanz", "fotze", "muschi",
+    "blasen", "ficken", "gefickt",
+    "huren", "nutte", "schlampe",
+    "arschloch", "sperma", "erotik",
+}
+
+def normalize_fun_name(name):
+    name = name.lower()
+    replacements = {
+        "0": "o",
+        "1": "i",
+        "!": "i",
+        "3": "e",
+        "4": "a",
+        "@": "a",
+        "5": "s",
+        "$": "s",
+        "7": "t",
+        "8": "b",
+    }
+    for old, new in replacements.items():
+        name = name.replace(old, new)
+    # Remove punctuation and separators.
+    name = re.sub(r"[^a-z]", "", name)
+    # Collapse repeated characters.
+    name = re.sub(r"(.)\1{2,}", r"\1", name)
+    return name
+
+def is_blocked_fun_name(name):
+    normalized = normalize_fun_name(name)
+    return any(normalize_fun_name(word) in normalized for word in BLOCKED_FUN_WORDS)
 
 class Fun(Cog):
     def __init__(self, bot):
         super().__init__(bot)
         self.bot = bot
+        initialize_db()
+        self.reserved_commands = {"setfun", "unsetfun", "listfun"}
 
     async def cog_load(self):
         self.session = aiohttp.ClientSession(
             timeout=aiohttp.ClientTimeout(total=5))
+        commands = get_all_funcommands()
+        for command_name in commands:
+            if command_name in self.reserved_commands:
+                continue
+            if command_name in self.bot._commands:
+                continue
+            self.register_funcommand(command_name)
 
     async def cog_unload(self):
         if not self.session.closed:
             await self.session.close()
-        
+
     async def get_gif(self, query: str, customer_id: str = None):
         """Fetch a GIF from KLIPY."""
         if not KLIPY_API_KEY:
@@ -122,349 +267,114 @@ class Fun(Cog):
         except Exception:
             return None
 
-    @Cog.command(name="hug")
-    async def hug(self, ctx, member: fluxer.User = None):
-        """Send a random hug GIF to a user."""
-        huger = await ctx.guild.fetch_member(ctx.author.id)
-        try:
-            if member is None:
-                member_id = self.bot.user.id
-            else:
-                membercheck=member.strip("<@!>")
-                if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+hug <@Username>**", reply=True)
-                    return 
-                member_id = int(membercheck) 
-   
-            target = await ctx.guild.fetch_member(member_id)
-            # Fetch random KLIPY media.
-            url = await self.get_gif("hug")
+    def register_funcommand(self, command_name):
+        """Register a dynamic GIF fun command."""
+        async def dynamic_command(ctx, member: fluxer.User = None):
+            try:
+                actor = await ctx.guild.fetch_member(ctx.author.id)
+                if member is None:
+                    member_id = self.bot.user.id
+                else:
+                    membercheck = str(member).strip("<@!>")
+                    if not membercheck.isdigit():
+                        await send_temp_message(ctx, f"⚠️ Invalid member!\n\n" f"Example: **+{command_name} <@Username>**", reply=True)
+                        return
+                    member_id = int(membercheck)
+                await ctx.guild.fetch_member(member_id)
+                if command_name == "meme":
+                    url = await self.get_meme()
+                else:
+                    url = await self.get_gif(command_name)                
+                if not url:
+                    await send_temp_message(ctx, f"Sorry, I couldn't find a {command_name} GIF.", reply=True)
+                    return
+                embed = Embed(
+                    description=f"<@!{actor.user.id}> sending {command_name} to you <@!{member_id}>!",
+                    color=int("C15E42", 16)
+                )
+                provider = "Subreddit" if command_name == "meme" else "KLIPY"
+                embed.set_image(url=url["url"])
+                embed.set_footer(text=f"Requested by <@!{actor.user.id}> via {provider}")
+                await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
 
-            if not url:
-                await send_temp_message(ctx, f"Sorry, I couldn't find a hug GIF at the moment.", reply=True)
-                return
-                
-            embed = Embed(
-                description=f"<@!{huger.user.id}> is hugging <@!{member_id}>!",
-                color=int("C15E42",16)
-            )
-            embed.set_image(url=url["url"])
-            embed.set_footer(text=f"Requested by <@!{huger.user.id}> via Klipy")            
-            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
-        
-        except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
-        except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ I do not have permission to hug this user.", reply=True)    
-        except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
-        except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
+            except fluxer.NotFound:
+                await send_temp_message(ctx, "⚠️ The member is not in the server.", reply=True)
+            except fluxer.Forbidden:
+                await send_temp_message(ctx, "⚠️ I don't have permission to perform this action.", reply=True)
+            except fluxer.HTTPException as e:
+                await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
+            except Exception as e:
+                await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True)
 
-    @Cog.command(name="slap")
-    async def slap(self, ctx, member: fluxer.User = None):
-        """Send a random slap GIF to a user."""
-        slapper = await ctx.guild.fetch_member(ctx.author.id)
-        try:
-            if member is None:
-                member_id = self.bot.user.id
-            else:
-                membercheck=member.strip("<@!>")
-                if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+slap <@Username>**", reply=True)
-                    return 
-                member_id = int(membercheck) 
-   
-            target = await ctx.guild.fetch_member(member_id)
-            url = await self.get_gif("slap")
-            if not url:
-                await send_temp_message(ctx, f"Sorry, I couldn't find a slap GIF at the moment.", reply=True)
-                return
-            
-            embed = Embed(
-                description=f"<@!{slapper.user.id}> is slapping you <@!{member_id}>!",
-                color=int("C15E42",16)
-            )
-            embed.set_image(url=url["url"])
-            embed.set_footer(text=f"Requested by <@!{slapper.user.id}> via Tenor")
-            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
-        
-        except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
-        except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ I do not have permission to slap this user.", reply=True)    
-        except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
-        except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
+        self.bot._commands[command_name] = dynamic_command
+        self.bot._commands = dict(sorted(self.bot._commands.items(), key=lambda x: len(x[0]), reverse=True))
 
-    @Cog.command(name="love")
-    async def love(self, ctx, member: fluxer.User = None):
-        """Send a random love GIF to a user."""
-        lover = await ctx.guild.fetch_member(ctx.author.id)
-        try:
-            if member is None:
-                member_id = self.bot.user.id
-            else:
-                membercheck=member.strip("<@!>")
-                if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+love <@Username>**", reply=True)
-                    return 
-                member_id = int(membercheck) 
-   
-            target = await ctx.guild.fetch_member(member_id)
-            url = await self.get_gif("love")
-            if not url:
-                await send_temp_message(ctx, f"Sorry, I couldn't find a love GIF at the moment.", reply=True)
-                return
-            
-            embed = Embed(
-                description=f"<@!{lover.user.id}> is loving you <@!{member_id}>!",
-                color=int("C15E42",16)
-            )
-            embed.set_image(url=url["url"])
-            embed.set_footer(text=f"Requested by <@!{lover.user.id}> via Tenor")
-            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
-        
-        except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
-        except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ I do not have permission to love this user.", reply=True)    
-        except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
-        except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
+    def unregister_funcommand(self, command_name):
+        """Remove a dynamic command from Fluxer's command registry."""
+        if command_name in get_all_funcommands():
+            self.bot._commands.pop(command_name, None)
+            return True
+        return False
 
-    @Cog.command(name="jail")
-    async def jail(self, ctx, member: fluxer.User = None):
-        """Send a random jail GIF to a user."""
-        jailer = await ctx.guild.fetch_member(ctx.author.id)
+    @Cog.command(name="setfun")
+    async def setfun(self, ctx, *, command_name: str = ""):
+        """Register a new dynamic GIF command."""
+        command_name = command_name.strip().lower()
+        if not command_name:
+            await send_temp_message(ctx, "⚠️ Invalid command usage.\n\n" f"Example: **+setfun <command>**", reply=True)
+            return
+        if not re.fullmatch(r"[a-z0-9_-]{1,32}", command_name):
+            await send_temp_message(ctx, "⚠️ Invalid command name.", reply=True)
+            return
+        if is_blocked_fun_name(command_name):
+            await send_temp_message(ctx, "⚠️ This command name is not allowed.", reply=True)
+            return        
+        if command_name in self.reserved_commands:
+            await send_temp_message(ctx, "⚠️ You cannot use this command name.", reply=True)
+            return
+        if command_name in self.bot._commands:
+            await send_temp_message(ctx, f"⚠️ The command **+{command_name}** already exists.", reply=True)
+            return
         try:
-            if member is None:
-                member_id = self.bot.user.id
-            else:
-                membercheck=member.strip("<@!>")
-                if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+jail <@Username>**", reply=True)
-                    return 
-                member_id = int(membercheck) 
-   
-            target = await ctx.guild.fetch_member(member_id)
-            url = await self.get_gif("jail")
-            if not url:
-                await send_temp_message(ctx, f"Sorry, I couldn't find a jail GIF at the moment.", reply=True)
+            if not sub_to_db(command_name):
+                await send_temp_message(ctx, f"⚠️ The command **+{command_name}** already exists.", reply=True)
                 return
-            
-            embed = Embed(
-                description=f"<@!{jailer.user.id}> is jailing you <@!{member_id}>!",
-                color=int("C15E42",16)
-            )
-            embed.set_image(url=url["url"])
-            embed.set_footer(text=f"Requested by <@!{jailer.user.id}> via Tenor")
-            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
-        
-        except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
-        except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ I do not have permission to jail this user.", reply=True)    
-        except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
+            await send_temp_message(ctx, f"✅ Successfully registered **+{command_name}**!\n\n" f"You can now use **+{command_name} @username**.", reply=True)
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
+            await send_temp_message(ctx, f"⚠️ Failed to register command: {e}", reply=True)
 
-    @Cog.command(name="kiss")
-    async def kiss(self, ctx, member: fluxer.User = None):
-        """Send a random kiss GIF to a user."""
-        kisser = await ctx.guild.fetch_member(ctx.author.id)
+    @Cog.command(name="unsetfun")
+    async def unsetfun(self, ctx, *, command_name: str = ""):
+        """Delete a custom fun command. Usage: +unsetfun sit"""
+        command_name = command_name.strip().lower()
+        if not command_name:
+            await send_temp_message(ctx, "⚠️ Invalid command usage.\n\n" f"Example: **+unsetfun <command>**", reply=True)
+            return
+        if command_name not in get_all_funcommands():
+            await send_temp_message(ctx, f"⚠️ The command **+{command_name}** does not exist.", reply=True)
+            return
         try:
-            if member is None:
-                member_id = self.bot.user.id
-            else:
-                membercheck=member.strip("<@!>")
-                if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+kiss <@Username>**", reply=True)
-                    return 
-                member_id = int(membercheck) 
-   
-            target = await ctx.guild.fetch_member(member_id)
-            url = await self.get_gif("kiss")
-            if not url:
-                await send_temp_message(ctx, f"Sorry, I couldn't find a kiss GIF at the moment.", reply=True)
-                return
-            
-            embed = Embed(
-                description=f"<@!{kisser.user.id}> is kissing you <@!{member_id}>!",
-                color=int("C15E42",16)
-            )
-            embed.set_image(url=url["url"])
-            embed.set_footer(text=f"Requested by <@!{kisser.user.id}> via Tenor")
-            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
-        
-        except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
-        except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ I do not have permission to kiss this user.", reply=True)    
-        except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
+            self.unregister_funcommand(command_name)
+            remove_from_db(command_name)
+            await send_temp_message(ctx, f"✅ Successfully removed **+{command_name}**!", reply=True)
         except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
+            await send_temp_message(ctx, f"⚠️ Failed to remove command: {e}", reply=True)
 
-    @Cog.command(name="cry")
-    async def cry(self, ctx, member: fluxer.User = None):
-        """Send a random cry GIF to a user."""
-        cryer = await ctx.guild.fetch_member(ctx.author.id)
-        try:
-            if member is None:
-                member_id = self.bot.user.id
-            else:
-                membercheck=member.strip("<@!>")
-                if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+cry <@Username>**", reply=True)
-                    return 
-                member_id = int(membercheck) 
-   
-            target = await ctx.guild.fetch_member(member_id)
-            url = await self.get_gif("cry")
-            if not url:
-                await send_temp_message(ctx, f"Sorry, I couldn't find a cry GIF at the moment.", reply=True)
-                return
-            
-            embed = Embed(
-                description=f"<@!{cryer.user.id}> is crying to you <@!{member_id}>!",
-                color=int("C15E42",16)
-            )
-            embed.set_image(url=url["url"])
-            embed.set_footer(text=f"Requested by <@!{cryer.user.id}> via Tenor")
-            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
-        
-        except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
-        except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ I do not have permission to cry this user.", reply=True)    
-        except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
-        except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
-
-    @Cog.command(name="shock")
-    async def shock(self, ctx, member: fluxer.User = None):
-        """Send a random shock GIF to a user."""
-        shocker = await ctx.guild.fetch_member(ctx.author.id)
-        try:
-            if member is None:
-                member_id = self.bot.user.id
-            else:
-                membercheck=member.strip("<@!>")
-                if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+shock <@Username>**", reply=True)
-                    return 
-                member_id = int(membercheck) 
-   
-            target = await ctx.guild.fetch_member(member_id)
-            url = await self.get_gif("shock")
-            if not url:
-                await send_temp_message(ctx, f"Sorry, I couldn't find a shock GIF at the moment.", reply=True)
-                return
-            
-            embed = Embed(
-                description=f"<@!{shocker.user.id}> is shocking you <@!{member_id}>!",
-                color=int("C15E42",16)
-            )
-            embed.set_image(url=url["url"])
-            embed.set_footer(text=f"Requested by <@!{shocker.user.id}> via Tenor")
-            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
-        
-        except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
-        except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ I do not have permission to shock this user.", reply=True)    
-        except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
-        except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
-
-    @Cog.command(name="ragebait")
-    async def ragebait(self, ctx, member: fluxer.User = None):
-        """Send a random ragebait GIF to a user."""
-        ragebaiter = await ctx.guild.fetch_member(ctx.author.id)
-        try:
-            if member is None:
-                member_id = self.bot.user.id
-            else:
-                membercheck=member.strip("<@!>")
-                if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+ragebait <@Username>**", reply=True)
-                    return 
-                member_id = int(membercheck) 
-   
-            target = await ctx.guild.fetch_member(member_id)
-            url = await self.get_gif("ragebait")
-            if not url:
-                await send_temp_message(ctx, f"Sorry, I couldn't find a ragebait GIF at the moment.", reply=True)
-                return
-            
-            embed = Embed(
-                description=f"<@!{ragebaiter.user.id}> is ragebaiting you <@!{member_id}>!",
-                color=int("C15E42",16)
-            )
-            embed.set_image(url=url["url"])
-            embed.set_footer(text=f"Requested by <@!{ragebaiter.user.id}> via Tenor")
-            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
-        
-        except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
-        except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ I do not have permission to ragebait this user.", reply=True)    
-        except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
-        except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True)    
-
-    @Cog.command(name="meme")
-    async def meme(self, ctx, member: fluxer.User = None):
-        """Send a random meme GIF to a user."""
-        memer = await ctx.guild.fetch_member(ctx.author.id)
-        try:
-            if member is None:
-                member_id = self.bot.user.id
-            else:
-                membercheck=member.strip("<@!>")
-                if not membercheck.isdigit():
-                    await send_temp_message(ctx, f"⚠️ Invalid member! Please make sure the member is correct.\n\n" 
-                                                "Example: **+meme <@Username>**", reply=True)
-                    return 
-                member_id = int(membercheck) 
-   
-            target = await ctx.guild.fetch_member(member_id)
-            url = await self.get_meme()
-            if not url:
-                await send_temp_message(ctx, f"Sorry, I couldn't find a meme at the moment.", reply=True)
-                return
-            
-            embed = Embed(
-                description=f"<@!{memer.user.id}> is sending a meme to you <@!{member_id}>!",
-                color=int("C15E42",16)
-            )
-            embed.set_image(url=url["url"])
-            embed.set_footer(text=f"Requested by <@!{memer.user.id}> via Subreddit")
-            await send_temp_message(ctx, content=f"<@!{member_id}>!", embed=embed, delete_after=False)
-        
-        except fluxer.NotFound:
-            await send_temp_message(ctx, f"⚠️ The member <@!{member_id}> is not in the server.", reply=True)
-        except fluxer.Forbidden:
-            await send_temp_message(ctx, f"⚠️ I do not have permission to meme this user.", reply=True)    
-        except fluxer.HTTPException as e:
-            await send_temp_message(ctx, f"⚠️ A network error occurred: {e}", reply=True)
-        except Exception as e:
-            await send_temp_message(ctx, f"⚠️ An unexpected error occurred: {e}", reply=True) 
+    @Cog.command(name="listfun")
+    async def listfun(self, ctx):
+        """List all registered custom fun commands. Usage: +listfun"""
+        commands = get_all_funcommands()
+        if ctx.channel.id != BOTCHANNEL:
+            await send_temp_message(ctx, "There are currently no custom fun commands.", reply=True)
+            return
+        if not commands:
+            await send_temp_message(ctx, "There are currently no custom fun commands.", reply=True)
+            return
+        command_list = "\n".join(f"• **+{name}**" for name in commands)        
+        if not command_list:
+            await send_temp_message(ctx, "There are currently no custom fun commands.", reply=True)
+            return
+        await send_temp_message(ctx, f"**Custom Fun Commands ({len(commands)})**\n\n" f"{command_list}", reply=True)
 
 async def setup(bot):
     """Setup the Moderator cog"""
