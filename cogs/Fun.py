@@ -377,7 +377,7 @@ class Fun(Cog):
         if not command_list:
             await send_temp_message(ctx, "There are currently no custom fun commands.", reply=True)
             return
-        await send_temp_message(ctx, f"**Custom Fun Commands ({len(commands)})**\n\n" f"{command_list}", reply=True, delete_after=False)
+        await send_temp_message(ctx, f"**Custom Fun Commands ({len(commands)})**\n\n" f"{command_list}", delete_after=False)
 
 async def setup(bot):
     """Setup the Moderator cog"""
