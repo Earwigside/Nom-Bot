@@ -337,8 +337,9 @@ class Fun(Cog):
             return
         try:
             if not sub_to_db(command_name):
-                await send_temp_message(ctx,f"⚠️ The command **+{command_name}** already exists.", reply=True)
-                return
+                if command_name not in get_all_funcommands():
+                    await send_temp_message(ctx,f"⚠️ The command **+{command_name}** already exists.", reply=True)
+                    return
             self.register_funcommand(command_name)
             await send_temp_message(ctx, f"✅ Successfully registered **+{command_name}**!\n\n" f"You can now use **+{command_name} @username**.", reply=True)
         except Exception as e:
