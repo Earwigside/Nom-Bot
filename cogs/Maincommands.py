@@ -666,6 +666,102 @@ class Maincoms(Cog):
         except Exception as e:
             await send_temp_message(ctx, f"⚠️ <@!{timeouter.user.id}> An unexpected error occurred: {e}") 
 
+    # Untimeout command
+    @Cog.command(name="untimeout")
+    async def untimeout(self, ctx, member: fluxer.User = None, reason: str = None):
+        """Remove a timeout from a member."""
+        untimeouter = await ctx.guild.fetch_member(ctx.author.id)
+        await ctx.delete()
+
+        if not await has_permission(ctx.guild, untimeouter, Permissions.MODERATE_MEMBERS):
+            await send_temp_message(ctx, f"❌ <@!{untimeouter.user.id}> You do not have permission to execute this command.")
+            return
+
+        if member is None or reason is None:
+            await send_temp_message(ctx, f"⚠️ <@!{untimeouter.user.id}> Please add all infos!\n\n"
+                                        "Example: **+untimeout <@Username> <Reason>**")
+            return
+
+        member_check = member.strip("<@!>")
+        if not member_check.isdigit():
+            await send_temp_message(ctx, f"⚠️ <@!{untimeouter.user.id}> Invalid member! Please make sure the member is correct.\n\n"
+                                        "Example: **+untimeout <@Username>**")
+            return
+
+        member_id = int(member_check)
+
+        try:
+            target = await ctx.guild.fetch_member(member_id)
+            guild_data = await ctx._http.get_guild(ctx.guild.id)
+            owner_id = int(guild_data["owner_id"])
+
+            if member_id == owner_id:
+                await send_temp_message(ctx, f"❌ <@!{untimeouter.user.id}> You can not untimeout the server owner.")
+                return
+
+            if target.user.bot:
+                await send_temp_message(ctx, f"❌ <@!{untimeouter.user.id}> You can not untimeout server bots.")
+                return
+
+            if member_id == ctx.author.id:
+                await send_temp_message(ctx, f"❌ <@!{untimeouter.user.id}> You can not untimeout yourself. Are you serious? <a:criipy_heheboi:{LAUGHGIF}>")
+                return
+
+            if not await check_role_hierarchy(ctx.guild, untimeouter, target):
+                await send_temp_message(ctx, f"❌ <@!{untimeouter.user.id}> You can not untimeout a member with equal or higher role than yours.")
+                return
+
+            # Check whether the member is currently timed out
+            if not getattr(target, "communication_disabled_until", None):
+                await send_temp_message(ctx, f"⚠️ <@!{untimeouter.user.id}> This member is not currently timed out.")
+                return
+
+            # Remove timeout
+            await target.timeout(until=None, reason=reason)
+            color = int("008000", 16)
+            embed0 = self.make_moderation_embed(
+                title="Your timeout has been removed",
+                description=f"Hey <@!{member_id}>, your timeout has been removed.",
+                color=color,
+                target=target,
+                fields=[("Username", f"<@!{member_id}>", True), ("Your user ID", member_id, True), ("Reason", reason, False)],
+                footer=True,
+            )
+            embed = self.make_moderation_embed(
+                title="Member Timeout Removed",
+                description=f"<@!{member_id}>'s timeout has been removed by <@!{untimeouter.user.id}>.",
+                color=color,
+                target=target,
+                fields=[("Username", f"<@!{member_id}>", True), ("User ID", member_id, True), ("Reason", reason, False)],
+                footer=True
+            )
+            embed1 = self.make_moderation_embed(
+                title="Member Timeout Removed",
+                description=f"<@!{member_id}>'s timeout has been removed.",
+                color=color,
+                target=target,
+                fields=[("Username", f"<@!{member_id}>", True), ("Reason", reason, False)],
+                footer=True
+            )
+            log_to_db("untimeout", member_id, untimeouter.user.id, reason, "Timeout removed")
+            try:
+                await target.user.send(embed=embed0)
+            except fluxer.HTTPException:
+                await send_temp_message(ctx, f"<@!{untimeouter.user.id}> I could not DM the user: <@!{member_id}>")
+            await send_temp_message(ctx, f"<@!{untimeouter.user.id}> You removed the timeout from <@!{member_id}>.")
+            admin_channel = await self.bot.fetch_channel(ADMIN_CHANNEL_ID)
+            await admin_channel.send(embed=embed)
+            await send_temp_message(ctx, embed=embed1, delete_after=False)
+
+        except fluxer.NotFound:
+            await send_temp_message(ctx, f"⚠️ <@!{untimeouter.user.id}> The user <@!{member_id}> is either not a member of this server or does not exist.")
+        except fluxer.Forbidden:
+            await send_temp_message(ctx, f"⚠️ <@!{untimeouter.user.id}> I do not have permission to remove this timeout.")
+        except fluxer.HTTPException as e:
+            await send_temp_message(ctx, f"⚠️ <@!{untimeouter.user.id}> A network error occurred: {e}")
+        except Exception as e:
+            await send_temp_message(ctx, f"⚠️ <@!{untimeouter.user.id}> An unexpected error occurred: {e}")
+
 async def setup(bot):
     """Setup the Moderator cog"""
     await bot.add_cog(Maincoms(bot))
