@@ -368,7 +368,7 @@ class Fun(Cog):
         """List all registered custom fun commands. Usage: +listfun"""
         commands = get_all_funcommands()
         if ctx.channel.id != BOTCHANNEL:
-            await send_temp_message(ctx, "There are currently no custom fun commands.", reply=True)
+            await send_temp_message(ctx, f"The command can only be used in {BOTCHANNEL}", reply=True)
             return
         if not commands:
             await send_temp_message(ctx, "There are currently no custom fun commands.", reply=True)
@@ -377,7 +377,7 @@ class Fun(Cog):
         if not command_list:
             await send_temp_message(ctx, "There are currently no custom fun commands.", reply=True)
             return
-        await send_temp_message(ctx, f"**Custom Fun Commands ({len(commands)})**\n\n" f"{command_list}", reply=True)
+        await send_temp_message(ctx, f"**Custom Fun Commands ({len(commands)})**\n\n" f"{command_list}", reply=True, delete_after=False)
 
 async def setup(bot):
     """Setup the Moderator cog"""
