@@ -173,8 +173,8 @@ class Fun(Cog):
         url = (f"https://api.klipy.com/api/v1/"f"{KLIPY_API_KEY}/gifs/search")
         params = {
             "q": query,
-            "page": 3,
-            "per_page": 30,
+            "page": 1,
+            "per_page": 50,
             "locale": "de",
             "content_filter": "low",
             "format_filter": "gif"
