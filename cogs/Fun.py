@@ -7,7 +7,7 @@ import aiohttp
 import asyncio
 import re
 import os 
-from utils.Helper import send_temp_message
+from utils.Helper import send_temp_message, has_permission
 from utils.Variables import KLIPY_API_KEY, DB_FILE_PATH, BOTCHANNEL
 
 def initialize_db():
@@ -337,7 +337,7 @@ class Fun(Cog):
         if not re.fullmatch(r"[a-z0-9_-]{1,32}", command_name):
             await send_temp_message(ctx, "⚠️ Invalid command name.", reply=True)
             return
-        if not await has_permission(ctx.guild, ctx.author.id, Permissions.ADMINISTRATOR):
+        if not await has_permission(ctx.guild, ctx.author, Permissions.ADMINISTRATOR):
             if is_blocked_fun_name(command_name):
                 await ctx.delete()
                 await send_temp_message(ctx, "⚠️ This command name is not allowed.", reply=True)
