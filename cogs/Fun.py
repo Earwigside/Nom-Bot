@@ -337,11 +337,11 @@ class Fun(Cog):
         if not re.fullmatch(r"[a-z0-9_-]{1,32}", command_name):
             await send_temp_message(ctx, "⚠️ Invalid command name.", reply=True)
             return
-       # if not await has_permission(ctx.guild, ctx.author, Permissions.ADMINISTRATOR):
-        if is_blocked_fun_name(command_name):
-            await ctx.delete()
-            await send_temp_message(ctx, "⚠️ This command name is not allowed.", reply=True)
-            return      
+        if not await has_permission(ctx.guild, ctx.author.id, Permissions.ADMINISTRATOR):
+            if is_blocked_fun_name(command_name):
+                await ctx.delete()
+                await send_temp_message(ctx, "⚠️ This command name is not allowed.", reply=True)
+                return      
         if command_name in self.reserved_commands:
             await send_temp_message(ctx, "⚠️ You cannot use this command name.", reply=True)
             return
